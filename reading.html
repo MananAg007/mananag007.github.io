@@ -120,7 +120,11 @@
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    padding: 0.65rem 0;
+    /* spacing lives in the padding, not margins: the global li margin
+       doubled up at month boundaries (each month is its own list), so
+       gaps between months were twice the gaps within a month */
+    margin: 0;
+    padding: 1.15rem 0;
     border-bottom: 1px solid #f0f0f0;
     isolation: isolate;
   }
@@ -267,6 +271,20 @@
   }
 
 
+  /* ---- covers: a small thumbnail to the left of the title ---- */
+  .book-cover {
+    flex-shrink: 0;
+    width: 3.6rem;
+    height: 5.4rem;
+    object-fit: cover;
+    box-sizing: content-box;  /* the border sits outside the 3.6 x 5.4rem image */
+    border: 4px solid #fff;
+    border-radius: 3px;
+    box-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.12),
+      0 4px 10px rgba(0, 0, 0, 0.18);
+  }
+
   /* ---- reviews: rows with a review get a chevron and expand on click ---- */
   .book-item { flex-wrap: wrap; }
 
@@ -335,7 +353,7 @@
 
 <a class="back-link" href="index.html">← back</a>
 
-<h1>reading</h1>
+<h1>reading 📚</h1>
 
 <p class="subtitle" id="subtitle"></p>
 
@@ -407,6 +425,7 @@ fetch('reading.csv')
       score:    headers.indexOf('Score'),
       quote:    headers.indexOf('Quote'),
       review:   headers.indexOf('Review'),
+      cover:    headers.indexOf('Cover'),
     };
 
     const done = rows.slice(1)
@@ -417,6 +436,7 @@ fetch('reading.csv')
         score:  parseFloat(r[idx.score]),
         quote:  idx.quote >= 0 ? (r[idx.quote] || '') : '',
         review: idx.review >= 0 ? (r[idx.review] || '').trim() : '',
+        cover:  idx.cover >= 0 ? (r[idx.cover] || '').trim() : '',
         year:   new Date(r[idx.finished]).getFullYear(),
         date:   new Date(r[idx.finished]),
       }))
@@ -469,6 +489,9 @@ fetch('reading.csv')
           const li = document.createElement('li');
           li.className = 'book-item';
           li.innerHTML =
+            (book.cover
+              ? '<img class="book-cover" src="' + book.cover + '" alt="" loading="lazy">'
+              : '') +
             '<div class="book-title-block">' +
               '<span class="book-title">' + book.name +
                 (book.review ? '<i class="fas fa-chevron-down review-toggle"></i>' : '') +
