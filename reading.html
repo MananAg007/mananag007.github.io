@@ -267,6 +267,63 @@
   }
 
 
+  /* ---- reviews: rows with a review get a chevron and expand on click ---- */
+  .book-item { flex-wrap: wrap; }
+
+  .book-item.has-review { cursor: pointer; }
+
+  .review-toggle {
+    display: inline-block;
+    margin-left: 0.4rem;
+    font-size: 0.65rem;
+    color: #bbb;
+    vertical-align: 0.1em;
+    transition: transform 0.25s ease, color 0.15s;
+  }
+
+  .book-item.has-review:hover .review-toggle,
+  .book-item.open .review-toggle {
+    color: green;
+  }
+
+  .book-item.open .review-toggle {
+    transform: rotate(180deg);
+  }
+
+  /* 0fr -> 1fr grid rows animate the height to fit the content */
+  .book-review {
+    flex-basis: 100%;
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.3s ease;
+    cursor: auto;
+  }
+
+  .book-item.open .book-review {
+    grid-template-rows: 1fr;
+  }
+
+  .book-review-inner {
+    overflow: hidden;
+    min-height: 0;
+  }
+
+  .book-review-text {
+    margin: 0.6rem 0 0.2rem;
+    padding-left: 0.9rem;
+    border-left: 2px solid #b9cfb9;
+    font-size: 0.88rem;
+    color: #444;
+    line-height: 1.6;
+  }
+
+  .book-review-text p { margin: 0 0 0.6rem; }
+  .book-review-text p:last-child { margin-bottom: 0; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .review-toggle, .book-review { transition: none; }
+  }
+
   @media (max-width: 620px) {
     .book-quote { display: none; }
     .book-item { gap: 0.5rem; }
@@ -349,6 +406,7 @@ fetch('reading.csv')
       finished: headers.indexOf('Finished'),
       score:    headers.indexOf('Score'),
       quote:    headers.indexOf('Quote'),
+      review:   headers.indexOf('Review'),
     };
 
     const done = rows.slice(1)
@@ -358,6 +416,7 @@ fetch('reading.csv')
         author: r[idx.author].trim(),
         score:  parseFloat(r[idx.score]),
         quote:  idx.quote >= 0 ? (r[idx.quote] || '') : '',
+        review: idx.review >= 0 ? (r[idx.review] || '').trim() : '',
         year:   new Date(r[idx.finished]).getFullYear(),
         date:   new Date(r[idx.finished]),
       }))
@@ -411,7 +470,9 @@ fetch('reading.csv')
           li.className = 'book-item';
           li.innerHTML =
             '<div class="book-title-block">' +
-              '<span class="book-title">' + book.name + '</span>' +
+              '<span class="book-title">' + book.name +
+                (book.review ? '<i class="fas fa-chevron-down review-toggle"></i>' : '') +
+              '</span>' +
               '<span class="book-author">' + book.author + '</span>' +
             '</div>' +
             '<span class="book-quote">' + (book.quote
@@ -420,6 +481,27 @@ fetch('reading.csv')
             '<span class="book-rating">' +
               makeStars(book.score) +
             '</span>';
+
+          if (book.review) {
+            li.classList.add('has-review');
+            li.setAttribute('aria-expanded', 'false');
+            const review = document.createElement('div');
+            review.className = 'book-review';
+            // blank lines in the review become separate paragraphs
+            review.innerHTML =
+              '<div class="book-review-inner"><div class="book-review-text">' +
+                book.review.split(/\n\s*\n/).map(p => '<p>' + p + '</p>').join('') +
+              '</div></div>';
+            li.appendChild(review);
+
+            li.addEventListener('click', e => {
+              // clicks inside the open review (e.g. selecting text) don't close it
+              if (review.contains(e.target)) return;
+              const open = li.classList.toggle('open');
+              li.setAttribute('aria-expanded', open);
+            });
+          }
+
           ul.appendChild(li);
         });
 
