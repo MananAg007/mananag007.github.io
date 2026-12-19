@@ -449,7 +449,9 @@ fetch('reading.csv')
       byYear[b.year].push(b);
     });
 
-    document.getElementById('subtitle').textContent = done.length + ' books read';
+    const reviewed = done.filter(b => b.review).length;
+    document.getElementById('subtitle').textContent =
+      done.length + ' books | ' + reviewed + (reviewed === 1 ? ' review' : ' reviews');
 
     const years = Object.keys(byYear).map(Number).sort((a, b) => b - a);
     const container = document.getElementById('reading-list');
