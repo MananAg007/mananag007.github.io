@@ -9,17 +9,6 @@
 <title>Publications — Manan Agarwal</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <style>
-  /* layout matches reading.html */
-  body { max-width: 920px; }
-
-  .back-link {
-    display: inline-block;
-    margin-bottom: 1rem;
-    font-size: 0.9rem;
-  }
-
-  h1 { margin-bottom: 2.5rem; }
-
   .paper-list {
     list-style: none;
     padding: 0;
@@ -27,20 +16,46 @@
   }
 
   .paper-list li {
+    position: relative;
+    isolation: isolate;
     margin: 0;
     padding: 1.15rem 0;
     border-bottom: 1px solid #f0f0f0;
   }
 
   .paper-list li:last-child { border-bottom: none; }
+
+  /* same faint green tint under the cursor as the book rows in reading.html */
+  .paper-list li::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: -1px;
+    left: -0.6rem;
+    right: -0.6rem;
+    z-index: -1;
+    border-radius: 6px;
+    background: rgba(0, 128, 0, 0.045);
+    opacity: 0;
+  }
+
+  .paper-list li:hover::before { opacity: 1; }
 </style>
 </head>
 
 <body>
 
-<a class="back-link" href="index.html">← back</a>
+<h1>manan agarwal</h1>
 
-<h1>publications</h1>
+<nav>
+<a href="index.html">home</a>
+| <a href="publications.html" aria-current="page">publications</a>
+| <a href="reading.html">reading</a>
+| <a href="https://scholar.google.com/citations?user=lkuP_mQAAAAJ&hl=en">scholar</a>
+| <a href="https://www.linkedin.com/in/manan-agarwal-cse/">linkedin</a>
+| <a href="CV.pdf">resume</a>
+| <a href="mailto:mananagarwal007@gmail.com">email</a>
+</nav>
 
 <ul class="paper-list">
 
